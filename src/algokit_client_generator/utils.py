@@ -182,10 +182,12 @@ def abi_type_to_python(abi_type: abi.ABIType, io_type: IOType = IOType.OUTPUT) -
             child = array.child_type
             if isinstance(child, abi.ByteType):
                 if io_type == IOType.INPUT:
-                    return f"bytes | str | tuple[{', '.join('int' for _ in range(array.static_length))}]"
+                    elems = ", ".join("int" for _ in range(array.static_length)) or "()"
+                    return f"bytes | str | tuple[{elems}]"
                 return "bytes"
             inner_type = abi_type_to_python(child, io_type)
-            return f"tuple[{', '.join(inner_type for _ in range(array.static_length))}]"
+            elems = ", ".join(inner_type for _ in range(array.static_length)) or "()"
+            return f"tuple[{elems}]"
         case abi.AddressType():
             return "str"
         case abi.BoolType():
@@ -193,7 +195,8 @@ def abi_type_to_python(abi_type: abi.ABIType, io_type: IOType = IOType.OUTPUT) -
         case abi.UfixedType():
             return "decimal.Decimal"
         case abi.TupleType() as tuple_type:
-            return f"tuple[{', '.join(abi_type_to_python(t, io_type) for t in tuple_type.child_types)}]"
+            elems = ", ".join(abi_type_to_python(t, io_type) for t in tuple_type.child_types) or "()"
+            return f"tuple[{elems}]"
         case abi.ByteType():
             return "int"
         case abi.StringType():
